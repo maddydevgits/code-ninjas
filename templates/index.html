@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Tongue Water Analysis System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neem': '#228B22',
+                        'tulasi': '#32CD32',
+                        'gandham': '#8B4513',
+                        'tamarind': '#A0522D',
+                        'turmeric': '#FFD700',
+                        'mint': '#90EE90'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-blue-600 text-white py-4">
+        <div class="container mx-auto px-4">
+            <h1 class="text-3xl font-bold text-center">E-Tongue Water Analysis System</h1>
+            <p class="text-center mt-2">Real-time sensor monitoring for water quality analysis</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Sensor Data Display -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-red-100">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Temperature</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="temperature">--°C</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-blue-100">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Humidity</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="humidity">--%</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-green-100">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">TDS</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="tds">-- ppm</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-yellow-100">
+                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Gas Level</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="gas">-- ppm</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Water Analysis Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Water Type Selection -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Select Water Type for Analysis</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    {% for key, water in water_types.items() %}
+                    <button onclick="analyzeWater('{{ key }}')" 
+                            class="p-4 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition-colors duration-200"
+                            style="background-color: {{ water.color }}20;">
+                        <div class="text-center">
+                            <div class="w-8 h-8 rounded-full mx-auto mb-2" style="background-color: {{ water.color }};"></div>
+                            <p class="font-medium text-gray-800">{{ water.name }}</p>
+                        </div>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Analysis Results -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Analysis Results</h2>
+                <div id="analysis-results" class="space-y-4">
+                    <div class="text-center text-gray-500 py-8">
+                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        <p>Select a water type to begin analysis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Sensor Data Chart</h2>
+                <canvas id="sensorChart" width="400" height="200"></canvas>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Quality Score</h2>
+                <canvas id="qualityChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Color Analysis -->
+        <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold mb-4">Color Analysis</h2>
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 rounded-lg border-2 border-gray-300" id="color-preview"></div>
+                <div class="flex-1">
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Red</label>
+                            <div class="mt-1 flex items-center">
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-red-600 h-2 rounded-full" id="red-bar" style="width: 0%"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-600" id="red-value">0</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Green</label>
+                            <div class="mt-1 flex items-center">
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-600 h-2 rounded-full" id="green-bar" style="width: 0%"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-600" id="green-value">0</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Blue</label>
+                            <div class="mt-1 flex items-center">
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-600 h-2 rounded-full" id="blue-bar" style="width: 0%"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-600" id="blue-value">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize charts
+        const sensorCtx = document.getElementById('sensorChart').getContext('2d');
+        const qualityCtx = document.getElementById('qualityChart').getContext('2d');
+        
+        const sensorChart = new Chart(sensorCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Temperature (°C)',
+                    data: [],
+                    borderColor: 'rgb(239, 68, 68)',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    tension: 0.1
+                }, {
+                    label: 'TDS (ppm)',
+                    data: [],
+                    borderColor: 'rgb(34, 197, 94)',
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        const qualityChart = new Chart(qualityCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Quality Score', 'Remaining'],
+                datasets: [{
+                    data: [0, 100],
+                    backgroundColor: ['#10B981', '#E5E7EB'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Update sensor data
+        function updateSensorData() {
+            fetch('/api/sensor-data')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('temperature').textContent = data.temperature.toFixed(1) + '°C';
+                    document.getElementById('humidity').textContent = data.humidity.toFixed(1) + '%';
+                    document.getElementById('tds').textContent = data.tds.toFixed(0) + ' ppm';
+                    document.getElementById('gas').textContent = data.gas.toFixed(0) + ' ppm';
+                    
+                    // Update color analysis
+                    updateColorAnalysis(data.color_r, data.color_g, data.color_b);
+                    
+                    // Update charts
+                    updateCharts(data);
+                })
+                .catch(error => console.error('Error fetching sensor data:', error));
+        }
+
+        function updateColorAnalysis(r, g, b) {
+            const colorPreview = document.getElementById('color-preview');
+            colorPreview.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+            
+            document.getElementById('red-bar').style.width = (r / 255 * 100) + '%';
+            document.getElementById('green-bar').style.width = (g / 255 * 100) + '%';
+            document.getElementById('blue-bar').style.width = (b / 255 * 100) + '%';
+            
+            document.getElementById('red-value').textContent = r;
+            document.getElementById('green-value').textContent = g;
+            document.getElementById('blue-value').textContent = b;
+        }
+
+        function updateCharts(data) {
+            const now = new Date().toLocaleTimeString();
+            
+            // Update sensor chart
+            sensorChart.data.labels.push(now);
+            sensorChart.data.datasets[0].data.push(data.temperature);
+            sensorChart.data.datasets[1].data.push(data.tds);
+            
+            // Keep only last 10 data points
+            if (sensorChart.data.labels.length > 10) {
+                sensorChart.data.labels.shift();
+                sensorChart.data.datasets[0].data.shift();
+                sensorChart.data.datasets[1].data.shift();
+            }
+            
+            sensorChart.update();
+        }
+
+        function analyzeWater(waterType) {
+            fetch('/api/analyze-water', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ water_type: waterType })
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayAnalysisResults(data);
+            })
+            .catch(error => console.error('Error analyzing water:', error));
+        }
+
+        function displayAnalysisResults(data) {
+            const resultsDiv = document.getElementById('analysis-results');
+            resultsDiv.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <span class="font-medium">Water Type:</span>
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">${data.water_name}</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <span class="font-medium">Quality Score:</span>
+                        <span class="px-3 py-1 ${data.quality_score > 70 ? 'bg-green-100 text-green-800' : data.quality_score > 40 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'} rounded-full text-sm">${data.quality_score}/100</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <span class="font-medium">pH Level:</span>
+                        <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm">${data.ph.toFixed(2)}</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <span class="font-medium">TDS:</span>
+                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">${data.tds.toFixed(0)} ppm</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <span class="font-medium">Gas Level:</span>
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm">${data.gas_level.toFixed(0)} ppm</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                        <span class="font-medium">Temperature:</span>
+                        <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm">${data.temperature.toFixed(1)}°C</span>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-2">
+                        Analysis performed at: ${new Date(data.timestamp).toLocaleString()}
+                    </div>
+                </div>
+            `;
+            
+            // Update quality chart
+            qualityChart.data.datasets[0].data = [data.quality_score, 100 - data.quality_score];
+            qualityChart.update();
+        }
+
+        // Update sensor data every 2 seconds
+        setInterval(updateSensorData, 2000);
+        updateSensorData(); // Initial load
+    </script>
+</body>
+</html>
